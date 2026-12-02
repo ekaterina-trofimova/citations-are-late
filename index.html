@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Citations Are Late — reading paradigm shifts from what papers believe</title>
+<meta name="description" content="A content-level belief signal from paper abstracts detects the RNN→Transformer shift 5 quarters before the Transformer paper and 25 quarters before a citation disruption index can. NeurIPS 2026 Workshop on AI for Meta-Science.">
+<style>
+:root{
+  --ink:#0f1b2d; --muted:#556072; --faint:#8a94a3; --line:#e3e8ef; --grid:#edf0f4;
+  --navy:#00204d; --brand:#008ce3; --red:#d63a2b; --tint:#eef5fc; --card:#f6f8fb;
+  --A:#3446c4; --C:#b45309; --X:#0d9488; --S:#404040; --purple:#7a4bc4;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:17px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:#fff}
+a{color:var(--brand)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+header.top{border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;justify-content:space-between;align-items:center;padding-top:14px;padding-bottom:14px;gap:16px;flex-wrap:wrap}
+.venue{font-weight:700;color:var(--navy);font-size:15px}
+nav a{color:var(--muted);text-decoration:none;font-size:15px;margin-left:18px}
+nav a:hover{color:var(--ink)}
+.hero{padding:48px 0 28px}
+h1{font-size:clamp(40px,7vw,72px);line-height:1;margin:0;color:var(--navy);letter-spacing:-.02em;font-weight:900}
+h1 span{color:var(--red)}
+.sub{font-size:clamp(18px,2.4vw,23px);margin:14px 0 0;max-width:820px}
+.sub b{color:var(--brand)}
+.authors{margin-top:18px;font-weight:600;color:var(--navy)}
+.authors sup,.affil sup{font-size:.7em}
+.affil{color:var(--muted);font-size:15px}
+.btns{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.btn{display:inline-block;padding:9px 16px;border-radius:999px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;background:#fff}
+.btn.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+.claim{background:var(--tint);border-radius:16px;padding:22px 26px;margin-top:28px;display:grid;grid-template-columns:auto 1fr;gap:10px 26px;align-items:center}
+.big{font-size:clamp(44px,7vw,68px);font-weight:900;line-height:1;color:var(--brand);letter-spacing:-.02em}
+.big small{font-size:.32em;font-weight:800;letter-spacing:0;margin-left:6px}
+.claim p{margin:0;font-size:clamp(17px,2vw,20px);font-weight:600;color:var(--navy)}
+.claim .note{grid-column:1/-1;font-size:14px;color:var(--muted);font-weight:400}
+section{padding:40px 0;border-top:1px solid var(--line)}
+h2{font-size:28px;line-height:1.2;margin:0 0 6px;color:var(--navy);letter-spacing:-.01em}
+.lede{color:var(--muted);margin:0 0 18px;max-width:820px}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font:inherit;font-size:15px;font-weight:600;color:var(--muted);cursor:pointer}
+.tab[aria-selected="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}
+.lg{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:5px 12px;background:#fff;font:inherit;font-size:14px;color:var(--ink);cursor:pointer}
+.lg[aria-pressed="false"]{opacity:.45}
+.lg svg{flex:none}
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart .tip{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 20px rgba(15,27,45,.12);padding:8px 10px;font-size:13px;line-height:1.4;min-width:150px;opacity:0;transition:opacity .08s}
+.tip b{display:block;margin-bottom:2px}
+.tip .r{display:flex;align-items:center;gap:7px;justify-content:space-between}
+.tip .r span:first-child{display:flex;align-items:center;gap:6px;color:var(--muted)}
+.tip i{display:inline-block;width:10px;height:3px;border-radius:2px}
+.caption{font-size:14px;color:var(--muted);margin-top:6px}
+details{margin-top:10px}
+summary{cursor:pointer;color:var(--muted);font-size:14px}
+table{border-collapse:collapse;font-size:13px;margin-top:8px;font-variant-numeric:tabular-nums}
+th,td{padding:3px 10px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+.tablewrap{max-height:280px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px}
+@media (max-width:820px){.grid2{grid-template-columns:1fr}.claim{grid-template-columns:1fr}}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:10px}
+@media (max-width:820px){.steps{grid-template-columns:1fr 1fr}}
+.step{background:var(--card);border-radius:12px;padding:14px 16px;font-size:15px;color:var(--muted)}
+.step b{display:block;color:var(--ink);font-size:16px;margin-bottom:2px}
+.step .n{color:var(--brand);font-weight:900}
+.formula{font-family:"STIX Two Math","Cambria Math",Cambria,Georgia,serif;font-size:18px}
+ul.clean{padding-left:20px;margin:10px 0}
+ul.clean li{margin:6px 0}
+.bars{display:flex;flex-direction:column;gap:4px;margin-top:6px}
+.bar{display:grid;grid-template-columns:minmax(170px,1.3fr) 2fr 48px;gap:12px;align-items:center;padding:6px 8px;border-radius:8px;font-size:15px}
+.bar:hover{background:var(--card)}
+.bar .track{height:12px;background:var(--grid);border-radius:4px;position:relative}
+.bar .fill{position:absolute;left:0;top:0;bottom:0;border-radius:0 4px 4px 0;background:#9aa6b8}
+.bar .half{position:absolute;left:50%;top:-4px;bottom:-4px;border-left:1.5px dashed var(--faint)}
+.bar.us{font-weight:700;color:var(--A)}
+.bar.us .fill{background:var(--A)}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:10px}
+@media (max-width:820px){.tiles{grid-template-columns:1fr 1fr}}
+.tile{background:var(--card);border-radius:12px;padding:16px;text-align:center}
+.tile .n{font-size:34px;font-weight:900;color:var(--navy);line-height:1.1}
+.tile .l{font-size:14px;color:var(--muted)}
+.pred{background:var(--card);border-radius:14px;padding:20px 22px}
+.pred .status{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;background:#fff;border:1px solid var(--line)}
+.hash{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;word-break:break-all;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-top:6px}
+textarea{width:100%;min-height:90px;font:14px/1.45 ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:8px;padding:10px}
+.ok{color:#0f7a3d;font-weight:700}.bad{color:var(--red);font-weight:700}
+.ex{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:10px}
+.ex q{display:block;background:#fff8e6;border-left:3px solid var(--C);padding:6px 10px;margin:8px 0;quotes:none;font-style:italic}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;color:#fff}
+pre.bib{background:var(--card);border-radius:10px;padding:14px;font-size:13px;overflow:auto}
+footer{border-top:1px solid var(--line);padding:28px 0 48px;color:var(--muted);font-size:14px}
+.warn{font-size:13px;color:var(--muted);background:#fffbea;border:1px solid #f3e3a3;border-radius:8px;padding:8px 12px;margin-top:10px}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="venue">NeurIPS 2026 Workshop on AI for Meta-Science</div>
+  <nav><a href="#signal">Signal</a><a href="#method">Method</a><a href="#baselines">Baselines</a><a href="#prediction">Prediction</a><a href="#data">Data</a></nav>
+</div></header>
+
+<main class="wrap">
+<div class="hero">
+  <h1>Citations Are Late<span>.</span></h1>
+  <p class="sub">Reading <b>what papers believe</b> detects a paradigm shift years before the citation graph catches up.</p>
+  <div class="authors">Andrey Ustyuzhanin<sup>1,2,3</sup> · Ekaterina Trofimova<sup>3,1</sup> · Denis Zuenko<sup>1</sup></div>
+  <div class="affil"><sup>1</sup>Constructor University · <sup>2</sup>National University of Singapore · <sup>3</sup>Constructor Labs</div>
+  <div class="btns" id="btns"></div>
+  <div class="claim">
+    <div class="big">5<small>quarters</small></div>
+    <p>before the Transformer paper (2017-Q2), a belief signal read from arXiv abstracts fires (2016-Q1). A five-year citation disruption index (CD<sub>5</sub>) can first score that paper in 2022-Q2.</p>
+    <div class="note">The 25-quarter gap to CD<sub>5</sub> is mostly the index’s own 5-year window (20 quarters); the 5-quarter lead over the breakthrough is the part that is not definitional.</div>
+  </div>
+</div>
+
+<section id="signal">
+  <h2>The belief signal, quarter by quarter</h2>
+  <p class="lede">Share of applicable papers whose abstract <b>assumes</b> (A), <b>contests</b> (C) or <b>stresses the limits of</b> (X) the incumbent paradigm. Hover for values; click a legend item to hide a series.</p>
+  <div class="tabs" role="tablist" id="caseTabs">
+    <button class="tab" role="tab" aria-selected="true" data-case="nlp">NLP: RNN → Transformer</button>
+    <button class="tab" role="tab" aria-selected="false" data-case="cv">Vision: hand-crafted → CNNs</button>
+  </div>
+  <div class="legend" id="legMain"></div>
+  <div class="chart" id="chMain"></div>
+  <div class="caption" id="capMain"></div>
+  <h3 style="margin:22px 0 2px;font-size:17px">Bayesian surprise S(t) = KL(P<sub>t</sub> ‖ P<sub>t−1</sub>)</h3>
+  <p class="lede" style="margin-bottom:6px;font-size:15px">Change in the mix of architecture families between consecutive quarters, in nats (own axis, same time scale).</p>
+  <div class="chart" id="chS"></div>
+  <details><summary>Show the data as a table</summary><div class="tablewrap" id="tblMain"></div></details>
+  <div class="warn">Curves on this page are digitized from the published figures (accurate to about ±0.002). The released dataset is the reference.</div>
+</section>
+
+<section id="method">
+  <h2>Method</h2>
+  <p class="lede">Pre-registered; titles and abstracts only; total LLM cost under $11 for both case studies.</p>
+  <div class="steps">
+    <div class="step"><span class="n">1</span><b>Read</b>arXiv titles + abstracts of a field, by quarter.</div>
+    <div class="step"><span class="n">2</span><b>Tag beliefs</b>An LLM labels each abstract assumes / contests / stresses the incumbent and must quote a verbatim span.</div>
+    <div class="step"><span class="n">3</span><b>Aggregate</b>Quarterly shares A(t), C(t), X(t), plus Bayesian surprise S(t).</div>
+    <div class="step"><span class="n">4</span><b>Detect</b>First quarter above μ + 2σ of a fixed baseline, two quarters in a row.</div>
+  </div>
+  <div class="grid2" style="margin-top:22px">
+    <div>
+      <h3 style="margin:0 0 6px;font-size:18px">Definitions</h3>
+      <ul class="clean">
+        <li><b>Lead</b> <span class="formula">Δ = T<sub>wall</sub> − t*</span>, where <span class="formula">T<sub>wall</sub></span> = milestone + 5 years, the first quarter a real-time CD<sub>5</sub> monitor can score the milestone cohort.</li>
+        <li><b>Citation baseline</b> <span class="formula">CD<sub>5</sub> = (1/n) Σ<sub>i</sub> (f<sub>i</sub> − 2 f<sub>i</sub> b<sub>i</sub>)</span>: f<sub>i</sub> = 1 if paper i cites the focal paper, b<sub>i</sub> = 1 if it also cites the focal paper’s references; counted over 5 years.</li>
+      </ul>
+    </div>
+    <div>
+      <h3 style="margin:0 0 6px;font-size:18px">Robustness of the onset</h3>
+      <ul class="clean">
+        <li>108-setting sweep (3 baseline windows × k ∈ {1.5, 2, 2.5, 3} σ × 1–3 consecutive quarters × smoothing 1–3): A fires in <b>2015-Q1 – 2016-Q1</b> in every setting that detects (74% of the grid); looser baselines only move it earlier.</li>
+        <li>At onset A = 0.62, n = 97, 95% Wilson CI [0.52, 0.71], against a baseline mean ≈ 0.20.</li>
+        <li>Hindsight audit: 0 / 79 positive labels without a supporting verbatim span.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="baselines">
+  <h2>Comparison with equal-latency baselines</h2>
+  <p class="lede">Every signal computed at t = 0 on the same quarterly grid and onset rule. AUC separates the shift locus from a vocabulary-matched control (n = 1,356); the dashed line marks chance (0.5). Values below 0.5 are anti-informative: the control contains the challenger keyword by construction.</p>
+  <div class="bars" id="bars"></div>
+  <p class="caption">Only the belief signal has an onset; no baseline fires. On the top-cited focal set used by the citation-based successors, the belief signals still score A 0.96 · C 0.88 · X 0.91. Reference atypicality computed on cs.CV.</p>
+
+  <h3 style="margin:30px 0 6px;font-size:18px">Belief decomposition vs. keyword counts</h3>
+  <div class="legend" id="legKw"></div>
+  <div class="chart" id="chKw"></div>
+  <p class="caption">The keyword “transformer” is late and sparse: it misses ~75% of the shift. The raw “departs” share is U-shaped because early departures are pre-neural work; the role-based method-family component isolates the new paradigm. Among papers that all use the keyword (keyword AUC = 0.5), the component still separates relies/departs: AUC 0.92 on LLM labels, 0.79 on human labels (n = 56).</p>
+
+  <h3 style="margin:30px 0 6px;font-size:18px">Human validation</h3>
+  <p class="lede" style="font-size:15px;margin-bottom:6px">Two blind assessors, ≈100 cs.CL abstracts, adjudicated into a 97-item gold set.</p>
+  <div class="tiles">
+    <div class="tile"><div class="n">0.83</div><div class="l">Cohen’s κ, relies vs departs (in scope); 0.55 overall</div></div>
+    <div class="tile"><div class="n">100%</div><div class="l">warrant spans verbatim (127/127)</div></div>
+    <div class="tile"><div class="n">88%</div><div class="l">LLM panel vs gold, in scope (74% overall)</div></div>
+    <div class="tile"><div class="n">0.79</div><div class="l">keyword-blind AUC on human labels (n = 56)</div></div>
+  </div>
+</section>
+
+<section id="prediction">
+  <h2>Pre-registered prediction</h2>
+  <p class="lede">A detection that happened years ago can always be suspected of hindsight. A prediction about a shift that is still open cannot. We publish it with its SHA-256 hash; anyone can re-check the text below.</p>
+  <div id="pred"></div>
+  <details style="margin-top:14px"><summary>Verify a SHA-256 hash yourself</summary>
+    <p style="font-size:14px;color:var(--muted)">Paste the exact statement; the hash is computed in your browser.</p>
+    <textarea id="hashIn" spellcheck="false" placeholder="Paste the statement text"></textarea>
+    <div class="hash" id="hashOut">—</div>
+  </details>
+</section>
+
+<section id="examples" hidden>
+  <h2>From abstract to signal</h2>
+  <p class="lede">Each label must be backed by a verbatim span of the abstract.</p>
+  <div id="exList"></div>
+</section>
+
+<section id="data">
+  <h2>Data, limitations, citation</h2>
+  <div class="grid2">
+    <div>
+      <ul class="clean">
+        <li>Released: annotation construct, sampled arXiv ids, LLM labels, both assessors’ labels, adjudication and gold set — <a id="dataLink" href="#">Zenodo</a>.</li>
+        <li>NLP: 39,116 cs.CL papers, 2013–2022. Vision: 35,265 cs.CV papers, 2010–2019.</li>
+      </ul>
+      <h3 style="margin:16px 0 6px;font-size:18px">Limitations</h3>
+      <ul class="clean">
+        <li>Two documented shifts, both within computer science (selected on the outcome).</li>
+        <li>Abstract-only extraction after a keyword pre-filter (precision 0.72).</li>
+        <li>The LLM may know post-2017 outcomes; verbatim audits bound this leakage but do not remove it.</li>
+        <li>Fixed μ + 2σ rule with no interval on the lead; the vision control is not a clean null.</li>
+      </ul>
+    </div>
+    <div>
+<pre class="bib" id="bib">@inproceedings{ustyuzhanin2026citations,
+  title     = {Citations Are Late: Reading epistemic instability from what papers believe,
+               years before the citation graph catches up},
+  author    = {Ustyuzhanin, Andrey and Trofimova, Ekaterina and Zuenko, Denis},
+  booktitle = {NeurIPS 2026 Workshop on AI for Meta-Science},
+  year      = {2026}
+}</pre>
+    </div>
+  </div>
+</section>
+</main>
+<footer><div class="wrap">Constructor University · Constructor Labs · National University of Singapore</div></footer>
+
+<script src="data.js"></script>
+<script src="content.js"></script>
+<script>
+(function(){
+const S=window.SERIES, C=window.CONTENT||{};
+const NS='http://www.w3.org/2000/svg';
+const el=(t,a={},p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+const qLabel=t=>`${Math.floor(t+1e-9)}-Q${Math.round((t-Math.floor(t+1e-9))*4)+1}`;
+const fmt=(v,d=2)=>v==null?'—':v.toFixed(d);
+
+/* ---------- generic line chart with crosshair; charts can share a hover group ---------- */
+function lineChart(host,o){
+  host.innerHTML='';
+  const W=1000,H=o.height||360,m={l:58,r:o.endLabels?150:24,t:o.top||34,b:34};
+  const iw=W-m.l-m.r, ih=H-m.t-m.b;
+  const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':o.aria||''},host);
+  const x=t=>m.l+(t-o.x0)/(o.x1-o.x0)*iw, y=v=>m.t+ih-(v-o.y0)/(o.y1-o.y0)*ih;
+  if(o.shade){const [a,b,l]=o.shade;el('rect',{x:x(a),y:m.t,width:x(b)-x(a),height:ih,fill:'#f1f4f8'},svg);
+    const tx=el('text',{x:x(a)+6,y:m.t+14,'font-size':12,fill:'#8a94a3'},svg);tx.textContent=l;}
+  // grid + y axis
+  o.yTicks.forEach(v=>{el('line',{x1:m.l,x2:m.l+iw,y1:y(v),y2:y(v),stroke:'#edf0f4'},svg);
+    const t=el('text',{x:m.l-8,y:y(v)+4,'text-anchor':'end','font-size':13,fill:'#556072'},svg);t.textContent=o.yFmt?o.yFmt(v):v;});
+  el('line',{x1:m.l,x2:m.l+iw,y1:y(o.y0),y2:y(o.y0),stroke:'#b8c1cd'},svg);
+  for(let yr=Math.ceil(o.x0);yr<=o.x1;yr+=(o.xStep||1)){const t=el('text',{x:x(yr),y:m.t+ih+22,'text-anchor':'middle','font-size':13,fill:'#556072'},svg);t.textContent=yr;}
+  if(o.yLabel){const t=el('text',{x:14,y:m.t+ih/2,transform:`rotate(-90 14 ${m.t+ih/2})`,'text-anchor':'middle','font-size':13,fill:'#556072'},svg);t.textContent=o.yLabel;}
+  // markers
+  (o.markers||[]).forEach((mk,i)=>{el('line',{x1:x(mk.x),x2:x(mk.x),y1:m.t-4,y2:m.t+ih,stroke:mk.color,'stroke-width':1.6,'stroke-dasharray':mk.dash||'5 4'},svg);
+    if(mk.label){const t=el('text',{x:x(mk.x)+(mk.anchor==='end'?-6:6),y:m.t-10+(mk.dy||0),'text-anchor':mk.anchor||'start','font-size':12.5,'font-weight':600,fill:mk.color},svg);t.textContent=mk.label;}});
+  // series
+  const paths={};
+  o.series.forEach(s=>{
+    const g=el('g',{'data-key':s.key},svg);paths[s.key]=g;
+    let d='',pen=false;
+    o.q.forEach((t,i)=>{const v=s.values[i];if(v==null){pen=false;return;}d+=(pen?'L':'M')+x(t).toFixed(1)+','+y(v).toFixed(1);pen=true;});
+    el('path',{d,fill:'none',stroke:s.color,'stroke-width':s.width||2.2,'stroke-linejoin':'round','stroke-linecap':'round','stroke-dasharray':s.dash||''},g);
+  });
+  (o.points||[]).forEach(p=>{el('circle',{cx:x(p.x),cy:y(p.y),r:7,fill:'#fff',stroke:p.color,'stroke-width':3},paths[p.key]||svg);
+    if(p.label){const t=el('text',{x:x(p.x)+(p.dx||10),y:y(p.y)+(p.dy||-10),'font-size':13,'font-weight':700,fill:'#0f1b2d'},paths[p.key]||svg);t.textContent=p.label;}});
+  // end labels with simple collision avoidance
+  if(o.endLabels){
+    const items=o.series.map(s=>{let i=s.values.length-1;while(i>=0&&s.values[i]==null)i--;return {s,yy:y(s.values[i]),x:x(o.q[i])};}).sort((a,b)=>a.yy-b.yy);
+    for(let i=1;i<items.length;i++)if(items[i].yy-items[i-1].yy<16)items[i].yy=items[i-1].yy+16;
+    items.forEach(it=>{const t=el('text',{x:it.x+10,y:it.yy+4,'font-size':13,fill:'#0f1b2d'},paths[it.s.key]);t.textContent=it.s.short||it.s.label;});
+  }
+  // hover layer
+  const cross=el('line',{y1:m.t,y2:m.t+ih,stroke:'#0f1b2d','stroke-width':1,opacity:0},svg);
+  const dots=o.series.map(s=>el('circle',{r:5,fill:s.color,stroke:'#fff','stroke-width':2,opacity:0},svg));
+  const tip=document.createElement('div');tip.className='tip';host.appendChild(tip);
+  const hit=el('rect',{x:m.l,y:m.t,width:iw,height:ih,fill:'transparent'},svg);
+  function show(i){
+    if(i==null){cross.setAttribute('opacity',0);dots.forEach(d=>d.setAttribute('opacity',0));tip.style.opacity=0;return;}
+    const t=o.q[i];cross.setAttribute('x1',x(t));cross.setAttribute('x2',x(t));cross.setAttribute('opacity',.25);
+    let rows='';
+    o.series.forEach((s,k)=>{const v=s.values[i],vis=paths[s.key].style.display!=='none';
+      if(v==null||!vis){dots[k].setAttribute('opacity',0);return;}
+      dots[k].setAttribute('cx',x(t));dots[k].setAttribute('cy',y(v));dots[k].setAttribute('opacity',1);
+      rows+=`<div class="r"><span><i style="background:${s.color}"></i>${s.short||s.label}</span><span>${o.valFmt?o.valFmt(v):fmt(v)}</span></div>`;});
+    tip.innerHTML=`<b>${qLabel(t)}</b>${rows||'<span style="color:#8a94a3">no data</span>'}`;
+    const r=host.getBoundingClientRect(),px=x(t)/W*r.width;
+    tip.style.left=Math.min(Math.max(px+14,0),r.width-tip.offsetWidth-4)+'px';tip.style.top='8px';tip.style.opacity=1;
+  }
+  const idxAt=e=>{const r=svg.getBoundingClientRect(),vx=(e.clientX-r.left)/r.width*W;const t=o.x0+(vx-m.l)/iw*(o.x1-o.x0);
+    let best=0,bd=1e9;o.q.forEach((q,i)=>{const d=Math.abs(q-t);if(d<bd){bd=d;best=i;}});return best;};
+  const api={show,paths};
+  hit.addEventListener('mousemove',e=>{const i=idxAt(e);(o.group||[api]).forEach(c=>c.show(i));});
+  hit.addEventListener('mouseleave',()=>(o.group||[api]).forEach(c=>c.show(null)));
+  hit.addEventListener('touchstart',e=>{const i=idxAt(e.touches[0]);(o.group||[api]).forEach(c=>c.show(i));},{passive:true});
+  if(o.group)o.group.push(api);
+  return api;
+}
+function legend(host,series,charts){
+  host.innerHTML='';
+  series.forEach(s=>{const b=document.createElement('button');b.className='lg';b.setAttribute('aria-pressed','true');
+    b.innerHTML=`<svg width="26" height="8"><line x1="1" y1="4" x2="25" y2="4" stroke="${s.color}" stroke-width="${s.width||2.2}" stroke-dasharray="${s.dash||''}" stroke-linecap="round"/></svg>${s.label}`;
+    b.onclick=()=>{const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);charts.forEach(c=>{if(c.paths[s.key])c.paths[s.key].style.display=on?'':'none';});};
+    host.appendChild(b);});
+}
+
+/* ---------- case studies ---------- */
+const CASES={
+  nlp:{d:S.nlp,x0:2013,x1:2023,inc:'recurrence',shade:[2013,2016,'baseline window'],
+    markers:[{x:2014.5,label:'Bahdanau attention 2014-Q3',color:'#2f7d4f'},{x:2017.25,label:'Transformer paper 2017-Q2',color:'#7a4bc4',dy:-0},{x:2022.25,label:'CD₅ first observable 2022-Q2',color:'#d63a2b',dash:'8 4 2 4',anchor:'end'}],
+    points:[{key:'A',x:2016,y:S.nlp.A[12],color:'#3446c4',label:'A fires 2016-Q1',dx:10,dy:-12}],
+    cap:'Belief adoption A fires in 2016-Q1, five quarters before the Transformer paper. Contestation C and stress X move in the right direction but stay below threshold. Three citation-disruption indices (CD₅, a normalised CD, SciSciNet’s D) stay near zero over the same years.'},
+  cv:{d:S.cv,x0:2010,x1:2020,inc:'hand-crafted features',shade:[2010,2013,'baseline window'],
+    markers:[{x:2012.75,label:'AlexNet 2012-Q4',color:'#7a4bc4',anchor:'end'},{x:2017.75,label:'CD₅ first observable 2017-Q4',color:'#d63a2b',dash:'8 4 2 4',anchor:'end'}],
+    points:[{key:'C',x:2013,y:S.cv.C[12],color:'#b45309',label:'C fires 2013-Q1',dx:-120,dy:-14},{key:'X',x:2014.25,y:S.cv.X[17],color:'#0d9488',label:'X fires 2014-Q2',dx:12,dy:26}],
+    cap:'Same pipeline, unmodified. Contestation C fires in 2013-Q1, one quarter after AlexNet — contemporaneous with the breakthrough, and 19 quarters before CD₅ can score it. Here A tracks the outgoing belief and declines.'}
+};
+let current='nlp';
+function drawCase(k){
+  const c=CASES[k],d=c.d;
+  const series=[
+    {key:'A',label:`A — assumes ${c.inc}`,short:'A assumes',color:'#3446c4',values:d.A,width:3},
+    {key:'C',label:`C — contests ${c.inc}`,short:'C contests',color:'#b45309',values:d.C,width:2.4},
+    {key:'X',label:'X — applicability stress',short:'X stress',color:'#0d9488',values:d.X,width:2.4}];
+  const group=[];
+  const main=lineChart(document.getElementById('chMain'),{q:d.q,series,x0:c.x0,x1:c.x1,y0:0,y1:k==='nlp'?0.7:0.7,yTicks:[0,.1,.2,.3,.4,.5,.6,.7],yFmt:v=>v.toFixed(1),
+    yLabel:'share of papers',markers:c.markers,shade:c.shade,points:c.points,endLabels:true,group,height:380,aria:'Quarterly belief signals'});
+  const sch=lineChart(document.getElementById('chS'),{q:d.q,series:[{key:'S',label:'S — Bayesian surprise',short:'S (nats)',color:'#404040',values:d.S,width:2.2}],
+    x0:c.x0,x1:c.x1,y0:0,y1:0.25,yTicks:[0,.1,.2],yFmt:v=>v.toFixed(1),yLabel:'nats',markers:c.markers.map(m=>({...m,label:''})),shade:c.shade.slice(0,2).concat(['']),
+    group,height:170,top:12,endLabels:true,valFmt:v=>v.toFixed(3),aria:'Bayesian surprise'});
+  legend(document.getElementById('legMain'),series,[main]);
+  document.getElementById('capMain').textContent=c.cap;
+  let h='<table><thead><tr><th>quarter</th><th>A</th><th>C</th><th>X</th><th>S (nats)</th></tr></thead><tbody>';
+  d.q.forEach((t,i)=>h+=`<tr><td>${qLabel(t)}</td><td>${fmt(d.A[i],3)}</td><td>${fmt(d.C[i],3)}</td><td>${fmt(d.X[i],3)}</td><td>${fmt(d.S[i],3)}</td></tr>`);
+  document.getElementById('tblMain').innerHTML=h+'</tbody></table>';
+}
+document.querySelectorAll('#caseTabs .tab').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#caseTabs .tab').forEach(x=>x.setAttribute('aria-selected',x===b));current=b.dataset.case;drawCase(current);});
+drawCase('nlp');
+
+/* ---------- keyword chart ---------- */
+const kws=[
+  {key:'method',label:'challenger method family (by role)',short:'method family',color:'#3446c4',values:S.kw.method,width:3},
+  {key:'departs',label:'departs from recurrence (raw)',short:'departs (raw)',color:'#b45309',values:S.kw.departs,width:2.4},
+  {key:'keyword',label:'keyword “transformer” in text',short:'keyword',color:'#404040',values:S.kw.keyword,width:2.2,dash:'2 4'}];
+const kwc=lineChart(document.getElementById('chKw'),{q:S.kw.q,series:kws,x0:2013,x1:2023,xStep:2,y0:0,y1:70,yTicks:[0,10,20,30,40,50,60,70],yLabel:'share of papers (%)',
+  markers:[{x:2017.25,label:'Transformer paper',color:'#7a4bc4'}],endLabels:true,height:360,valFmt:v=>v.toFixed(1)+'%',aria:'Belief decomposition vs keyword'});
+legend(document.getElementById('legKw'),kws,[kwc]);
+
+/* ---------- baselines ---------- */
+const B=[['A · belief adoption (ours)',0.99,1],['B7 · embedding disruptiveness',0.38],['B2 · reference atypicality',0.29],['B5 · embedding surprise',0.02],['B6 · SPS-BERT (CD-from-text)',0.01],['B1 · rolling n-gram surprise',0.0],['N1 · keyword prevalence',0.0]];
+document.getElementById('bars').innerHTML=B.map(([n,v,us])=>`<div class="bar${us?' us':''}" title="${n}: AUC ${v.toFixed(2)}"><span>${n}</span><div class="track"><div class="fill" style="width:${Math.max(v*100,0.6)}%"></div><div class="half"></div></div><span class="v">${n.startsWith('B1')?'≈0.0':v.toFixed(2)}</span></div>`).join('');
+
+/* ---------- links ---------- */
+const btns=document.getElementById('btns');
+[['Paper (PDF)',C.paperUrl,1],['Data & labels (Zenodo)',C.dataUrl],['Code',C.codeUrl]].forEach(([t,u,p])=>{if(u){const a=document.createElement('a');a.className='btn'+(p?' primary':'');a.href=u;a.textContent=t;btns.appendChild(a);}});
+document.getElementById('dataLink').href=C.dataUrl||'#';
+
+/* ---------- prediction + hash ---------- */
+async function sha256(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}
+const P=C.prediction, pe=document.getElementById('pred');
+if(!P){pe.innerHTML='<div class="pred"><span class="status">coming before the workshop</span><p style="margin:10px 0 0">The prediction and its hash will be published here and in a dated public commit before the poster session.</p></div>';}
+else{sha256(P.statement).then(h=>{const col={open:'#556072',confirmed:'#0f7a3d',refuted:'#d63a2b'}[P.status]||'#556072';
+  pe.innerHTML=`<div class="pred"><span class="status" style="color:${col}">${P.status||'open'}</span> <span style="color:#556072;font-size:14px">registered ${P.registeredAt||''}${P.registeredWhere?` · <a href="${P.registeredWhere}">record</a>`:''}</span>
+  <p style="font-size:18px;font-weight:600;margin:12px 0">${P.statement.replace(/</g,'&lt;')}</p><div style="font-size:13px;color:#556072">SHA-256 of the statement</div><div class="hash">${h}</div></div>`;});}
+const hi=document.getElementById('hashIn'),ho=document.getElementById('hashOut');
+hi.addEventListener('input',async()=>{if(!hi.value){ho.textContent='—';return;}const h=await sha256(hi.value);
+  let msg=h; if(P){const ph=await sha256(P.statement);msg+=h===ph?'  <span class="ok">✓ matches the published prediction</span>':'  <span class="bad">✗ does not match</span>';}ho.innerHTML=msg;});
+
+/* ---------- examples ---------- */
+const E=C.examples||[];
+if(E.length){document.getElementById('examples').hidden=false;
+  const lc={assumes:'#3446c4',contests:'#b45309',stresses:'#0d9488',departs:'#556072'};
+  document.getElementById('exList').innerHTML=E.map(e=>`<div class="ex"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>${e.title}</b><span style="color:#556072;font-size:14px">${e.year||''} · <a href="https://arxiv.org/abs/${e.arxiv}">arXiv:${e.arxiv}</a></span></div><q>“${e.quote}”</q><span class="pill" style="background:${lc[e.label]||'#556072'}">${e.label}</span> <span style="color:#556072;font-size:14px">${e.note||''}</span></div>`).join('');}
+})();
+</script>
+</body>
+</html>
